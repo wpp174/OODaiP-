@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OODaiP聊天室 - 聊天界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex: 1;
+            background-color: #fff;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar {
+            width: 280px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #34495e;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #3498db;
+        }
+        
+        .user-info {
+            padding: 15px;
+            border-bottom: 1px solid #34495e;
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+        
+        .user-details h4 {
+            margin-bottom: 4px;
+        }
+        
+        .user-status {
+            font-size: 12px;
+            color: #27ae60;
+        }
+        
+        .online-users {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        
+        .online-header {
+            font-size: 14px;
+            color: #bdc3c7;
+            margin-bottom: 10px;
+        }
+        
+        .user-list {
+            list-style: none;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .user-item:hover {
+            background-color: #34495e;
+        }
+        
+        .user-item-avatar {
+            width: 30px;
+            height: 30px;
+            background-color: #e74c3c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        .user-item-name {
+            font-size: 14px;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            padding: 15px 20px;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .logout-button {
+            padding: 8px 15px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        
+        .logout-button:hover {
+            background-color: #c0392b;
+        }
+        
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .message-username {
+            font-weight: 600;
+            color: #3498db;
+            margin-right: 10px;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+        
+        .message-content {
+            background-color: #fff;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 70%;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .own-message .message-content {
+            background-color: #dcf8c6;
+            align-self: flex-end;
+        }
+        
+        .own-message .message-info {
+            flex-direction: row-reverse;
+        }
+        
+        .own-message .message-time {
+            margin-right: 10px;
+        }
+        
+        .system-message {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+        
+        .command-response {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #495057;
+            white-space: pre-wrap;
+        }
+        
+        /* 音乐卡片样式 */
+        .music-cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        
+        .music-card {
+            display: flex;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .music-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .music-cover {
+            flex-shrink: 0;
+            width: 150px;
+            height: 150px;
+            overflow: hidden;
+        }
+        
+        .music-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .music-info {
+            flex: 1;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .music-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+        }
+        
+        .music-singer {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .music-player {
+            margin-top: auto;
+        }
+        
+        .music-player audio {
+            outline: none;
+            border-radius: 4px;
+        }
+        
+        .ai-message {
+            background-color: #f0f8ff;
+            border-left: 3px solid #3498db;
+        }
+        
+        .ai-message .message-username {
+            color: #3498db;
+        }
+        
+        .input-toolbar {
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tool-button {
+            background-color: #ecf0f1;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .tool-button:hover {
+            background-color: #bdc3c7;
+        }
+        
+        .emoji-button {
+            background-color: #ecf0f1;
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: background-color 0.2s;
+        }
+        
+        .emoji-button:hover {
+            background-color: #bdc3c7;
+        }
+        
+        .input-area {
+            padding: 10px 20px 15px;
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 14px;
+            resize: none;
+            height: 40px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .message-input:focus {
+            border-color: #3498db;
+        }
+        
+        .send-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background-color 0.2s;
+        }
+        
+        .send-button:hover {
+            background-color: #2980b9;
+        }
+        
+        .send-button:active {
+            transform: scale(0.95);
+        }
+        
+        .emoji-panel {
+            position: absolute;
+            bottom: 100%;
+            left: 20px;
+            margin-bottom: 10px;
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 10px;
+            display: none;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            max-width: 300px;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        
+        .emoji {
+            font-size: 20px;
+            padding: 5px;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .emoji:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .feature-tips {
+            padding: 10px 20px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            color: #856404;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .emoji-panel {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+            
+            .input-toolbar {
+                padding: 8px 15px;
+                flex-wrap: wrap;
+            }
+            
+            .tool-button {
+                font-size: 12px;
+                padding: 6px 8px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .chat-header {
+                padding: 10px 15px;
+            }
+            
+            .messages-container {
+                padding: 15px;
+            }
+            
+            .input-area {
+                padding: 10px 15px;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3 class="sidebar-title">OODaiP聊天室</h3>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar">{{ username[0].upper() }}</div>
+                <div class="user-details">
+                    <h4>{{ username }}</h4>
+                    <div class="user-status">在线</div>
+                </div>
+            </div>
+            
+            <div class="online-users">
+                <div class="online-header">在线用户</div>
+                <ul id="user-list" class="user-list">
+                    <!-- 在线用户列表将通过JavaScript动态更新 -->
+                </ul>
+            </div>
+        </div>
+        
+        <div class="chat-area">
+            <div class="chat-header">
+                <h2 class="chat-title">聊天室</h2>
+                <a href="/logout"><button class="logout-button">退出</button></a>
+            </div>
+            
+            <div class="messages-container" id="messages-container">
+                <div class="system-message">欢迎加入OODaiP聊天室！</div>
+                <!-- 消息将通过JavaScript动态添加 -->
+            </div>
+            
+            <div class="input-toolbar">
+                <button class="tool-button" onclick="insertText('@成小理')">@成小理</button>
+                <button class="tool-button" onclick="insertText('@音乐一下')">@音乐一下</button>
+                <button class="tool-button" onclick="insertText('@电影')">@电影</button>
+                <button class="tool-button" onclick="insertText('@天气')">@天气</button>
+                <button class="tool-button" onclick="insertText('@新闻')">@新闻</button>
+                <button class="tool-button" onclick="insertText('@小视频')">@小视频</button>
+                <div style="flex-grow: 1;"></div>
+                <button id="emoji-button" class="emoji-button">😊</button>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="message-input" class="message-input" placeholder="输入消息..." maxlength="500">
+                <button id="send-button" class="send-button">发送</button>
+                <div id="emoji-panel" class="emoji-panel">
+                    <!-- Emoji 将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        // 生成常用emoji
+        const emojis = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻', '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾', '👋', '🤚', '🖐️', '✋', '🖖', '👌', '🤏', '✌️', '🤞', '🤟', '🤘', '🤙', '👈', '👉', '👆', '🖕', '👇', '☝️', '👍', '👎', '👊', '✊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝', '🙏', '✍️', '💅', '🤳', '💪', '🦾', '🦿', '🦵', '🦶', '👂', '🦻', '👃', '🧠', '🫀', '🫁', '🦷', '🦴', '👀', '👁️', '👅', '👄', '💋', '🩸', '❤️', '🧡', '💛', '💚', '💙', '💜', '🤎', '🖤', '🤍', '💔', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟'];
+        
+        // 生成emoji面板
+        const emojiPanel = document.getElementById('emoji-panel');
+        emojis.forEach(emoji => {
+            const emojiElement = document.createElement('div');
+            emojiElement.className = 'emoji';
+            emojiElement.textContent = emoji;
+            emojiElement.onclick = () => {
+                const messageInput = document.getElementById('message-input');
+                messageInput.value += emoji;
+                messageInput.focus();
+            };
+            emojiPanel.appendChild(emojiElement);
+        });
+        
+        // 切换emoji面板显示
+        const emojiButton = document.getElementById('emoji-button');
+        emojiButton.addEventListener('click', () => {
+            emojiPanel.style.display = emojiPanel.style.display === 'grid' ? 'none' : 'grid';
+        });
+        
+        // 点击其他区域关闭emoji面板
+        document.addEventListener('click', (e) => {
+            if (!emojiButton.contains(e.target) && !emojiPanel.contains(e.target) && !document.querySelector('.input-toolbar').contains(e.target)) {
+                emojiPanel.style.display = 'none';
+            }
+        });
+        
+        // 插入文本函数（用于@功能）
+        function insertText(text) {
+            const messageInput = document.getElementById('message-input');
+            messageInput.focus();
+            
+            // 获取当前光标位置
+            const startPos = messageInput.selectionStart;
+            const endPos = messageInput.selectionEnd;
+            const currentValue = messageInput.value;
+            
+            // 在光标位置插入文本
+            messageInput.value = currentValue.substring(0, startPos) + text + currentValue.substring(endPos);
+            
+            // 移动光标到插入文本之后
+            const newPos = startPos + text.length;
+            messageInput.setSelectionRange(newPos, newPos);
+        }
+        
+        // 连接WebSocket
+        const socket = io();
+        const username = '{{ username }}';
+        const userId = '{{ session.user_id }}';
+        
+        // 用于跟踪正在流式传输的AI回复
+        let aiResponseElement = null;
+        let currentAiResponse = '';
+        
+        // 加入房间
+        socket.emit('join_room', { username: username, user_id: userId });
+        
+        // 发送消息
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const message = messageInput.value.trim();
+            
+            if (message) {
+                socket.emit('send_message', { message: message });
+                messageInput.value = '';
+                
+                // 滚动到底部
+                scrollToBottom();
+            }
+        }
+        
+        // 点击发送按钮
+        document.getElementById('send-button').addEventListener('click', sendMessage);
+        
+        // 按Enter键发送
+        document.getElementById('message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // 接收新消息
+        socket.on('new_message', (data) => {
+            const messagesContainer = document.getElementById('messages-container');
+            const isOwnMessage = data.username === username;
+            
+            // 处理电影播放请求
+            if (data.movie_url) {
+                // 格式化时间
+                const now = new Date();
+                const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                  now.getMinutes().toString().padStart(2, '0');
+                
+                // 创建电影播放消息
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-info">
+                        <span class="message-username">系统</span>
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                    <div class="message-content">
+                        <div style="display: flex; justify-content: center; margin: 10px 0;">
+                            <iframe src="${escapeHtml(data.movie_url)}" width="400" height="400" 
+                                    frameborder="0" allowfullscreen style="border-radius: 8px;"></iframe>
+                        </div>
+                    </div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+            }
+            // 处理音乐播放请求
+            else if (data.music_data) {
+                // 格式化时间
+                const now = new Date();
+                const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                  now.getMinutes().toString().padStart(2, '0');
+                
+                // 创建音乐卡片容器
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                
+                let musicCardsHtml = '';
+                
+                // 遍历音乐数据创建卡片
+                data.music_data.forEach((music, index) => {
+                    // 限制最多显示5首歌曲
+                    if (index >= 5) return;
+                    
+                    const coverImage = music.image ? escapeHtml(music.image) : 'https://via.placeholder.com/150';
+                    
+                    musicCardsHtml += `
+                        <div class="music-card">
+                            <div class="music-cover">
+                                <img src="${coverImage}" alt="${escapeHtml(music.song)}">
+                            </div>
+                            <div class="music-info">
+                                <div class="music-title">${escapeHtml(music.song)}</div>
+                                <div class="music-singer">${escapeHtml(music.singer)}</div>
+                                <div class="music-player">
+                                    <audio controls style="width: 100%;">
+                                        <source src="${escapeHtml(music.url)}" type="audio/mpeg">
+                                        您的浏览器不支持音频播放
+                                     </audio>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                messageDiv.innerHTML = `
+                    <div class="message-info">
+                        <span class="message-username">系统</span>
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                    <div class="message-content">
+                        <div class="music-cards-container">
+                            ${musicCardsHtml}
+                        </div>
+                    </div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+            }
+            // 处理AI的流式响应
+            else if (data.username === '成小理') {
+                // 格式化时间
+                const now = new Date();
+                const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                  now.getMinutes().toString().padStart(2, '0');
+                
+                if (data.streaming) {
+                    // 如果是流式响应，更新或创建AI回复元素
+                    if (aiResponseElement) {
+                        // 更新现有内容
+                        currentAiResponse += data.response;
+                        const responseDiv = aiResponseElement.querySelector('.command-response');
+                        if (responseDiv) {
+                            responseDiv.textContent = currentAiResponse;
+                        }
+                    } else {
+                        // 创建新的AI回复消息
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message ai-message';
+                        
+                        currentAiResponse = data.response;
+                        
+                        messageDiv.innerHTML = `
+                            <div class="message-info">
+                                <span class="message-username">${data.username}</span>
+                                <span class="message-time">${timeString}</span>
+                            </div>
+                            <div class="message-content"></div>
+                            <div class="command-response">${escapeHtml(currentAiResponse)}</div>
+                        `;
+                        
+                        messagesContainer.appendChild(messageDiv);
+                        aiResponseElement = messageDiv;
+                    }
+                } else {
+                    // 流式响应结束
+                    if (aiResponseElement) {
+                        // 更新为最终内容
+                        currentAiResponse = data.response;
+                        const responseDiv = aiResponseElement.querySelector('.command-response');
+                        if (responseDiv) {
+                            responseDiv.textContent = currentAiResponse;
+                        }
+                        // 重置跟踪变量
+                        aiResponseElement = null;
+                        currentAiResponse = '';
+                    } else {
+                        // 非流式的AI回复，直接创建新消息
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message ai-message';
+                        
+                        messageDiv.innerHTML = `
+                            <div class="message-info">
+                                <span class="message-username">${data.username}</span>
+                                <span class="message-time">${timeString}</span>
+                            </div>
+                            <div class="message-content"></div>
+                            <div class="command-response">${escapeHtml(data.response)}</div>
+                        `;
+                        
+                        messagesContainer.appendChild(messageDiv);
+                    }
+                }
+            } else {
+                // 普通用户消息
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isOwnMessage ? 'own-message' : ''}`;
+                
+                // 格式化时间
+                const now = new Date();
+                const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                  now.getMinutes().toString().padStart(2, '0');
+                
+                messageDiv.innerHTML = `
+                    <div class="message-info">
+                        <span class="message-username">${data.username}</span>
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                    <div class="message-content">${escapeHtml(data.message)}</div>
+                `;
+                
+                // 如果有命令响应（非AI的其他命令）
+                if (data.response && !data.streaming) {
+                    const responseDiv = document.createElement('div');
+                    responseDiv.className = 'command-response';
+                    responseDiv.textContent = data.response;
+                    messageDiv.appendChild(responseDiv);
+                }
+                
+                messagesContainer.appendChild(messageDiv);
+            }
+            
+            scrollToBottom();
+        });
+        
+        // 用户加入通知
+        socket.on('user_joined', (data) => {
+            const messagesContainer = document.getElementById('messages-container');
+            const systemMessage = document.createElement('div');
+            systemMessage.className = 'system-message';
+            systemMessage.textContent = data.message;
+            messagesContainer.appendChild(systemMessage);
+            
+            // 更新在线用户列表
+            updateUserList(data.online_users);
+            scrollToBottom();
+        });
+        
+        // 用户离开通知
+        socket.on('user_left', (data) => {
+            const messagesContainer = document.getElementById('messages-container');
+            const systemMessage = document.createElement('div');
+            systemMessage.className = 'system-message';
+            systemMessage.textContent = data.message;
+            messagesContainer.appendChild(systemMessage);
+            
+            // 更新在线用户列表
+            updateUserList(data.online_users);
+            scrollToBottom();
+        });
+        
+        // 更新在线用户列表
+        function updateUserList(users) {
+            const userList = document.getElementById('user-list');
+            userList.innerHTML = '';
+            
+            users.forEach(user => {
+                const userItem = document.createElement('li');
+                userItem.className = 'user-item';
+                userItem.innerHTML = `
+                    <div class="user-item-avatar">${user.username[0].toUpperCase()}</div>
+                    <span class="user-item-name">${user.username}</span>
+                `;
+                userList.appendChild(userItem);
+            });
+        }
+        
+        // 页面加载时获取在线用户
+        socket.on('connect', () => {
+            socket.emit('get_online_users');
+        });
+        
+        // 接收在线用户更新
+        socket.on('online_users_update', (data) => {
+            updateUserList(data.online_users);
+        });
+        
+        // 滚动到底部
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('messages-container');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        // HTML转义函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // 自动调整输入框高度
+        const messageInput = document.getElementById('message-input');
+        messageInput.addEventListener('input', () => {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 100) + 'px';
+        });
+    </script>
+</body>
+</html>

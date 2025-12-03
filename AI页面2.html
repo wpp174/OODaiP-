@@ -1,0 +1,604 @@
+<html lang='zh-CN'>
+        <head >
+        <meta charset='UTF-8'/>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+<title >局域网聊天室</title>
+<script src='https://res.gemcoder.com/js/reload.js'></script>
+<script src='https://cdn.tailwindcss.com'></script>
+<link href='https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css' rel='stylesheet'/>
+<script >tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#4F46E5',
+        secondary: '#818CF8',
+        accent: '#C7D2FE',
+        dark: '#1E293B',
+        light: '#F8FAFC',
+        muted: '#94A3B8'
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif']
+      },
+      boxShadow: {
+        'soft': '0 4px 20px rgba(0, 0, 0, 0.05)',
+        'hover': '0 10px 30px rgba(0, 0, 0, 0.1)'
+      }
+    }
+  }
+};</script>
+<style type='text/tailwindcss'>
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .backdrop-blur {
+                backdrop-filter: blur(8px);
+            }
+            .text-shadow {
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+    </head>
+<body class='bg-gradient-to-br from-light to-gray-100 min-h-screen font-sans text-dark antialiased'>
+        <!-- [MODULE] abc_主内容区域 -->
+<div class='flex flex-col md:flex-row min-h-screen'>
+        <!-- [MODULE] d23_侧边栏 -->
+<aside id='sidebar' class='w-full md:w-64 bg-white shadow-soft z-20 transition-all duration-300 transform md:translate-x-0 -translate-x-full md:static fixed md:relative inset-y-0 left-0'>
+        <!-- [MODULE] 33f_侧边栏:头部 -->
+<div class='p-4 border-b border-gray-100 flex items-center justify-between'>
+        <div class='flex items-center space-x-3'>
+        <div class='w-10 h-10 rounded-lg bg-primary flex items-center justify-center'>
+        <i class='fas fa-comments text-white text-xl'>
+        </i>
+    </div>
+<h1 class='text-xl font-bold text-dark'>
+        局域网聊天室
+    </h1>
+    </div>
+<button id='close-sidebar' class='md:hidden text-gray-500 hover:text-primary transition-colors'>
+        <i class='fas fa-times text-xl'>
+        </i>
+    </button>
+    </div>
+<!-- [/MODULE] 33f_侧边栏:头部 -- 包含聊天室Logo和标题，移动端关闭按钮 -->
+<!-- [MODULE] 45d_侧边栏:用户信息 -->
+<div class='p-4 border-b border-gray-100'>
+        <div class='flex items-center space-x-3'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/94549d1d650046b6164e5fbf2220d1e4.png' alt='用户头像' class='w-12 h-12 rounded-full object-cover border-2 border-primary/20'/>
+<div >
+        <h3 class='font-semibold text-dark' id='current-user-name'>
+        在线用户
+    </h3>
+<div class='flex items-center space-x-1'>
+        <span class='w-2 h-2 rounded-full bg-green-500'>
+        </span>
+<span class='text-sm text-muted'>
+        在线
+    </span>
+    </div>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] 45d_侧边栏:用户信息 -- 显示当前用户头像、名称和在线状态 -->
+<!-- [MODULE] 67g_侧边栏:房间列表 -->
+<div class='p-4 border-b border-gray-100'>
+        <div class='flex justify-between items-center mb-3'>
+        <h2 class='font-semibold text-dark'>
+        聊天房间
+    </h2>
+<button id='create-room-btn' class='text-primary hover:text-secondary transition-colors'>
+        <i class='fas fa-plus-circle'>
+        </i>
+    </button>
+    </div>
+<div class='space-y-2 max-h-[calc(100vh-200px)] overflow-y-auto scrollbar-hide'>
+        <div class='room-item p-3 rounded-lg bg-primary/10 cursor-pointer flex items-center space-x-3' data-room-id='general' data-room-name='综合讨论'>
+        <div class='w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary'>
+        <i class='fas fa-users'>
+        </i>
+    </div>
+<div class='flex-1 min-w-0'>
+        <h3 class='font-medium text-dark truncate'>
+        综合讨论
+    </h3>
+<p class='text-xs text-muted truncate'>
+        欢迎加入聊天室！
+    </p>
+    </div>
+<span class='w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center'>
+        5
+    </span>
+    </div>
+<div class='room-item p-3 rounded-lg hover:bg-gray-100 cursor-pointer flex items-center space-x-3 transition-colors' data-room-id='tech' data-room-name='技术交流'>
+        <div class='w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-500'>
+        <i class='fas fa-code'>
+        </i>
+    </div>
+<div class='flex-1 min-w-0'>
+        <h3 class='font-medium text-dark truncate'>
+        技术交流
+    </h3>
+<p class='text-xs text-muted truncate'>
+        前端框架讨论
+    </p>
+    </div>
+    </div>
+<div class='room-item p-3 rounded-lg hover:bg-gray-100 cursor-pointer flex items-center space-x-3 transition-colors' data-room-id='design' data-room-name='设计分享'>
+        <div class='w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-500'>
+        <i class='fas fa-palette'>
+        </i>
+    </div>
+<div class='flex-1 min-w-0'>
+        <h3 class='font-medium text-dark truncate'>
+        设计分享
+    </h3>
+<p class='text-xs text-muted truncate'>
+        UI/UX 设计资源
+    </p>
+    </div>
+    </div>
+<div class='room-item p-3 rounded-lg hover:bg-gray-100 cursor-pointer flex items-center space-x-3 transition-colors' data-room-id='random' data-room-name='闲聊灌水'>
+        <div class='w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-500'>
+        <i class='fas fa-coffee'>
+        </i>
+    </div>
+<div class='flex-1 min-w-0'>
+        <h3 class='font-medium text-dark truncate'>
+        闲聊灌水
+    </h3>
+<p class='text-xs text-muted truncate'>
+        随便聊点什么
+    </p>
+    </div>
+<span class='w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center'>
+        2
+    </span>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] 67g_侧边栏:房间列表 -- 显示所有可用聊天房间，包含房间图标、名称、最后消息预览和未读消息数量，创建房间按钮 -->
+    </aside>
+<!-- [/MODULE] d23_侧边栏 -- 包含用户信息和聊天房间列表，移动端可收起 -->
+<!-- [MODULE] 78h_主聊天区域 -->
+<main class='flex-1 flex flex-col relative'>
+        <!-- [MODULE] 90j_主聊天区域:顶部导航 -->
+<header class='bg-white shadow-soft p-4 flex items-center justify-between z-10'>
+        <div class='flex items-center space-x-3'>
+        <button id='toggle-sidebar' class='md:hidden text-gray-500 hover:text-primary transition-colors'>
+        <i class='fas fa-bars text-xl'>
+        </i>
+    </button>
+<div class='flex items-center space-x-3'>
+        <div class='w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary'>
+        <i class='fas fa-users'>
+        </i>
+    </div>
+<div >
+        <h2 class='font-semibold text-dark' id='current-room-name'>
+        综合讨论
+    </h2>
+<div class='flex items-center space-x-1'>
+        <span class='text-sm text-muted' id='room-participants'>
+        5 位成员
+    </span>
+    </div>
+    </div>
+    </div>
+    </div>
+<div class='flex items-center space-x-4'>
+        <button id='room-info-btn' class='text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100'>
+        <i class='fas fa-info-circle text-lg'>
+        </i>
+    </button>
+<button id='settings-btn' class='text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100'>
+        <i class='fas fa-cog text-lg'>
+        </i>
+    </button>
+    </div>
+    </header>
+<!-- [/MODULE] 90j_主聊天区域:顶部导航 -- 显示当前房间信息、成员数量和操作按钮 -->
+<!-- [MODULE] 12k_主聊天区域:消息列表 -->
+<div id='message-container' class='flex-1 p-4 overflow-y-auto scrollbar-hide bg-gradient-to-b from-gray-50 to-gray-100'>
+        <div class='max-w-3xl mx-auto space-y-6'>
+        <!-- 系统消息 -->
+<div class='flex justify-center'>
+        <span class='px-3 py-1 bg-gray-200 text-muted text-sm rounded-full'>
+        今天 10:30
+    </span>
+    </div>
+<!-- 他人消息 -->
+<div class='flex items-start space-x-3'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/68dd3f588b1d7312291ae81a7093e454.png' alt='用户头像' class='w-10 h-10 rounded-full object-cover'/>
+<div class='flex-1'>
+        <div class='flex items-center space-x-2 mb-1'>
+        <h4 class='font-medium text-dark'>
+        张小明
+    </h4>
+<span class='text-xs text-muted'>
+        10:32
+    </span>
+    </div>
+<div class='bg-white rounded-lg rounded-tl-none shadow-soft p-3 max-w-[80%]'>
+        <p class='text-dark'>
+        大家好！刚加入聊天室，很高兴认识大家 😊
+    </p>
+    </div>
+    </div>
+    </div>
+<!-- 他人消息 -->
+<div class='flex items-start space-x-3'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/5d50e28e58b39fb0c63f575027e46576.png' alt='用户头像' class='w-10 h-10 rounded-full object-cover'/>
+<div class='flex-1'>
+        <div class='flex items-center space-x-2 mb-1'>
+        <h4 class='font-medium text-dark'>
+        李技术
+    </h4>
+<span class='text-xs text-muted'>
+        10:35
+    </span>
+    </div>
+<div class='bg-white rounded-lg rounded-tl-none shadow-soft p-3 max-w-[80%]'>
+        <p class='text-dark'>
+        欢迎！我们正在讨论前端框架的选择，你有什么推荐吗？
+    </p>
+    </div>
+    </div>
+    </div>
+<!-- 自己的消息 -->
+<div class='flex items-start justify-end space-x-3'>
+        <div class='flex-1 flex justify-end'>
+        <div class='flex items-center space-x-2 mb-1 justify-end'>
+        <span class='text-xs text-muted'>
+        10:40
+    </span>
+<h4 class='font-medium text-dark'>
+        我
+    </h4>
+    </div>
+<div class='bg-primary text-white rounded-lg rounded-tr-none shadow-soft p-3 max-w-[80%]'>
+        <p >
+        我最近在用 React，感觉组件化思想很不错，不过学习曲线有点陡峭。
+    </p>
+    </div>
+    </div>
+<img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/94549d1d650046b6164e5fbf2220d1e4.png' alt='自己的头像' class='w-10 h-10 rounded-full object-cover'/>
+    </div>
+<!-- 他人消息 -->
+<div class='flex items-start space-x-3'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/8ed71805d621cf754dc2e425eabad9ed.png' alt='用户头像' class='w-10 h-10 rounded-full object-cover'/>
+<div class='flex-1'>
+        <div class='flex items-center space-x-2 mb-1'>
+        <h4 class='font-medium text-dark'>
+        王设计
+    </h4>
+<span class='text-xs text-muted'>
+        10:42
+    </span>
+    </div>
+<div class='bg-white rounded-lg rounded-tl-none shadow-soft p-3 max-w-[80%]'>
+        <p class='text-dark'>
+        大家觉得这个设计怎么样？
+    </p>
+<div class='mt-2 rounded-lg overflow-hidden border border-gray-200'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/a9af987c2bf7b374c3c3f549bfb7553e.png' alt='设计图片' class='w-full h-auto object-cover'/>
+    </div>
+    </div>
+    </div>
+    </div>
+<!-- 他人消息 -->
+<div class='flex items-start space-x-3'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/5d50e28e58b39fb0c63f575027e46576.png' alt='用户头像' class='w-10 h-10 rounded-full object-cover'/>
+<div class='flex-1'>
+        <div class='flex items-center space-x-2 mb-1'>
+        <h4 class='font-medium text-dark'>
+        李技术
+    </h4>
+<span class='text-xs text-muted'>
+        10:45
+    </span>
+    </div>
+<div class='bg-white rounded-lg rounded-tl-none shadow-soft p-3 max-w-[80%]'>
+        <p class='text-dark'>
+        @我 你用过 Vue 吗？和 React 比起来怎么样？
+    </p>
+    </div>
+    </div>
+    </div>
+<!-- 自己的消息 -->
+<div class='flex items-start justify-end space-x-3'>
+        <div class='flex-1 flex justify-end'>
+        <div class='flex items-center space-x-2 mb-1 justify-end'>
+        <span class='text-xs text-muted'>
+        10:50
+    </span>
+<h4 class='font-medium text-dark'>
+        我
+    </h4>
+    </div>
+<div class='bg-primary text-white rounded-lg rounded-tr-none shadow-soft p-3 max-w-[80%]'>
+        <p >
+        @李技术 用过一点，Vue 更注重模板语法，上手可能简单一些，React 更灵活但需要更多的 JavaScript 知识。
+    </p>
+    </div>
+    </div>
+<img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/94549d1d650046b6164e5fbf2220d1e4.png' alt='自己的头像' class='w-10 h-10 rounded-full object-cover'/>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] 12k_主聊天区域:消息列表 -- 显示聊天消息，包括文本和图片，区分自己和他人的消息 -->
+<!-- [MODULE] 34m_主聊天区域:输入框 -->
+<div class='bg-white shadow-soft p-4 border-t border-gray-100'>
+        <div class='flex items-center space-x-3 mb-3'>
+        <button class='text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100'>
+        <i class='fas fa-smile text-lg'>
+        </i>
+    </button>
+<button class='text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100'>
+        <i class='fas fa-image text-lg'>
+        </i>
+    </button>
+<button class='text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100'>
+        <i class='fas fa-paperclip text-lg'>
+        </i>
+    </button>
+<div class='flex-1'>
+        </div>
+<button class='text-gray-500 hover:text-primary transition-colors p-2 rounded-full hover:bg-gray-100'>
+        <i class='fas fa-microphone text-lg'>
+        </i>
+    </button>
+    </div>
+<div class='flex items-center space-x-3'>
+        <textarea id='message-input' rows='2' placeholder='输入消息...' class='flex-1 border border-gray-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary resize-none transition-all'>
+        </textarea>
+<button id='send-message-btn' class='bg-primary hover:bg-primary/90 text-white p-3 rounded-full shadow-soft hover:shadow transition-all transform hover:-translate-y-0.5'>
+        <i class='fas fa-paper-plane'>
+        </i>
+    </button>
+    </div>
+    </div>
+<!-- [/MODULE] 34m_主聊天区域:输入框 -- 包含消息输入框和发送按钮，以及附加功能按钮 -->
+    </main>
+<!-- [/MODULE] 78h_主聊天区域 -- 包含消息列表和消息输入区域 -->
+<!-- [MODULE] 56n_创建房间弹窗 -->
+<div id='create-room-modal' class='fixed inset-0 bg-black/50 backdrop-blur z-50 hidden flex items-center justify-center p-4'>
+        <div class='bg-white rounded-xl shadow-soft w-full max-w-md transform transition-all scale-95 opacity-0' id='modal-content'>
+        <div class='p-5 border-b border-gray-100'>
+        <h3 class='text-xl font-bold text-dark'>
+        创建新房间
+    </h3>
+    </div>
+<div class='p-5'>
+        <div class='mb-4'>
+        <label class='block text-sm font-medium text-gray-700 mb-1'>
+        房间名称
+    </label>
+<input type='text' id='new-room-name' class='w-full border border-gray-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary' placeholder='输入房间名称'/>
+    </div>
+<div class='mb-4'>
+        <label class='block text-sm font-medium text-gray-700 mb-1'>
+        房间描述
+    </label>
+<textarea id='new-room-desc' rows='2' class='w-full border border-gray-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary' placeholder='输入房间描述（可选）'>
+        </textarea>
+    </div>
+<div class='mb-4'>
+        <label class='block text-sm font-medium text-gray-700 mb-1'>
+        房间类型
+    </label>
+<select id='new-room-type' class='w-full border border-gray-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary bg-white'>
+        <option value='public'>
+        公开房间
+    </option>
+<option value='private'>
+        私密房间
+    </option>
+    </select>
+    </div>
+    </div>
+<div class='p-4 border-t border-gray-100 flex justify-end space-x-3'>
+        <button id='cancel-create-room' class='px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors'>
+        取消
+    </button>
+<button id='confirm-create-room' class='px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors'>
+        创建
+    </button>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] 56n_创建房间弹窗 -- 用于创建新的聊天房间，包含房间名称、描述和类型设置 -->
+    </div>
+<!-- [/MODULE] abc_主内容区域 -- 包含侧边栏和主聊天区域 -->
+<!-- [JSMOD] eft_侧边栏交互 -->
+<script id='sidebar-script'>document.addEventListener('DOMContentLoaded', function () {
+  // 侧边栏切换
+  var toggleSidebarBtn = document.getElementById('toggle-sidebar');
+  var closeSidebarBtn = document.getElementById('close-sidebar');
+  var sidebar = document.getElementById('sidebar');
+  toggleSidebarBtn.addEventListener('click', function () {
+    sidebar.classList.toggle('-translate-x-full');
+  });
+  closeSidebarBtn.addEventListener('click', function () {
+    sidebar.classList.add('-translate-x-full');
+  });
+
+  // 房间选择
+  var roomItems = document.querySelectorAll('.room-item');
+  var currentRoomName = document.getElementById('current-room-name');
+  roomItems.forEach(function (item) {
+    item.addEventListener('click', function () {
+      // 移除其他房间的选中状态
+      roomItems.forEach(function (room) {
+        room.classList.remove('bg-primary/10');
+        room.classList.add('hover:bg-gray-100');
+      });
+
+      // 设置当前房间的选中状态
+      item.classList.add('bg-primary/10');
+      item.classList.remove('hover:bg-gray-100');
+
+      // 更新当前房间名称
+      var roomName = item.getAttribute('data-room-name');
+      currentRoomName.textContent = roomName;
+
+      // 在移动设备上关闭侧边栏
+      if (window.innerWidth < 768) {
+        sidebar.classList.add('-translate-x-full');
+      }
+
+      // 模拟加载消息
+      document.getElementById('message-container').scrollTop = document.getElementById('message-container').scrollHeight;
+    });
+  });
+});</script>
+<!-- [/JSMOD] eft_侧边栏交互 -- 处理侧边栏的显示/隐藏和房间选择功能 -->
+<!-- [JSMOD] ghi_消息发送 -->
+<script id='message-script'>document.addEventListener('DOMContentLoaded', function () {
+  var messageInput = document.getElementById('message-input');
+  var sendMessageBtn = document.getElementById('send-message-btn');
+  var messageContainer = document.getElementById('message-container');
+
+  // 发送消息
+  var sendMessage = function sendMessage() {
+    var message = messageInput.value.trim();
+    if (!message) return;
+
+    // 创建新消息元素
+    var now = new Date();
+    var timeString = "".concat(now.getHours(), ":").concat(now.getMinutes().toString().padStart(2, '0'));
+    var messageHTML = "<div class=\"flex items-start justify-end space-x-3\">\n                        <div class=\"flex-1 flex justify-end\">\n                            <div class=\"flex items-center space-x-2 mb-1 justify-end\">\n                                <span class=\"text-xs text-muted\">".concat(timeString, "</span>\n                                <h4 class=\"font-medium text-dark\">\u6211</h4>\n                            </div>\n                            <div class=\"bg-primary text-white rounded-lg rounded-tr-none shadow-soft p-3 max-w-[80%]\">\n                                <p>").concat(message, "</p>\n                            </div>\n                        </div>\n                        <img src=\"https://design.gemcoder.com/staticResource/echoAiSystemImages/94549d1d650046b6164e5fbf2220d1e4.png\" alt=\"\u81EA\u5DF1\u7684\u5934\u50CF\" class=\"w-10 h-10 rounded-full object-cover\">\n                    </div>");
+
+    // 添加到消息容器
+    messageContainer.insertAdjacentHTML('beforeend', messageHTML);
+
+    // 清空输入框
+    messageInput.value = '';
+
+    // 滚动到底部
+    messageContainer.scrollTop = messageContainer.scrollHeight;
+
+    // 自动调整输入框高度
+    adjustTextareaHeight();
+  };
+
+  // 点击发送按钮发送消息
+  sendMessageBtn.addEventListener('click', sendMessage);
+
+  // 按Enter键发送消息，Shift+Enter换行
+  messageInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // 自动调整文本框高度
+  var adjustTextareaHeight = function adjustTextareaHeight() {
+    messageInput.style.height = 'auto';
+    var newHeight = Math.min(messageInput.scrollHeight, 100); // 限制最大高度
+    messageInput.style.height = "".concat(newHeight, "px");
+  };
+  messageInput.addEventListener('input', adjustTextareaHeight);
+
+  // 初始调整高度
+  adjustTextareaHeight();
+});</script>
+<!-- [/JSMOD] ghi_消息发送 -- 处理消息输入、发送和显示功能 -->
+<!-- [JSMOD] jkl_创建房间弹窗 -->
+<script id='create-room-script'>document.addEventListener('DOMContentLoaded', function () {
+  var createRoomBtn = document.getElementById('create-room-btn');
+  var createRoomModal = document.getElementById('create-room-modal');
+  var cancelCreateRoomBtn = document.getElementById('cancel-create-room');
+  var confirmCreateRoomBtn = document.getElementById('confirm-create-room');
+  var modalContent = document.getElementById('modal-content');
+  var newRoomNameInput = document.getElementById('new-room-name');
+
+  // 打开弹窗
+  var openModal = function openModal() {
+    createRoomModal.classList.remove('hidden');
+    createRoomModal.classList.add('flex');
+    setTimeout(function () {
+      modalContent.classList.remove('scale-95', 'opacity-0');
+      modalContent.classList.add('scale-100', 'opacity-100');
+    }, 10);
+    newRoomNameInput.focus();
+  };
+
+  // 关闭弹窗
+  var closeModal = function closeModal() {
+    modalContent.classList.remove('scale-100', 'opacity-100');
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(function () {
+      createRoomModal.classList.remove('flex');
+      createRoomModal.classList.add('hidden');
+      // 重置表单
+      document.getElementById('new-room-name').value = '';
+      document.getElementById('new-room-desc').value = '';
+      document.getElementById('new-room-type').value = 'public';
+    }, 300);
+  };
+  createRoomBtn.addEventListener('click', openModal);
+  cancelCreateRoomBtn.addEventListener('click', closeModal);
+
+  // 点击弹窗外部关闭
+  createRoomModal.addEventListener('click', function (e) {
+    if (e.target === createRoomModal) {
+      closeModal();
+    }
+  });
+
+  // 确认创建房间
+  confirmCreateRoomBtn.addEventListener('click', function () {
+    var roomName = newRoomNameInput.value.trim();
+    if (!roomName) {
+      alert('请输入房间名称');
+      return;
+    }
+
+    // 创建新房间项
+    var roomList = document.querySelector('.space-y-2');
+    var roomId = 'room-' + Date.now();
+    var newRoomHTML = "<div class=\"room-item p-3 rounded-lg bg-primary/10 cursor-pointer flex items-center space-x-3\" data-room-id=\"".concat(roomId, "\" data-room-name=\"").concat(roomName, "\">\n                        <div class=\"w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-500\">\n                            <i class=\"fas fa-user-friends\"></i>\n                        </div>\n                        <div class=\"flex-1 min-w-0\">\n                            <h3 class=\"font-medium text-dark truncate\">").concat(roomName, "</h3>\n                            <p class=\"text-xs text-muted truncate\">\u65B0\u623F\u95F4</p>\n                        </div>\n                    </div>");
+    roomList.insertAdjacentHTML('afterbegin', newRoomHTML);
+
+    // 为新房间添加点击事件
+    var newRoomItem = roomList.querySelector("[data-room-id=\"".concat(roomId, "\"]"));
+    newRoomItem.addEventListener('click', function () {
+      // 移除其他房间的选中状态
+      document.querySelectorAll('.room-item').forEach(function (room) {
+        room.classList.remove('bg-primary/10');
+        room.classList.add('hover:bg-gray-100');
+      });
+
+      // 设置当前房间的选中状态
+      newRoomItem.classList.add('bg-primary/10');
+      newRoomItem.classList.remove('hover:bg-gray-100');
+
+      // 更新当前房间名称
+      document.getElementById('current-room-name').textContent = roomName;
+
+      // 在移动设备上关闭侧边栏
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+    });
+
+    // 关闭弹窗
+    closeModal();
+
+    // 显示成功消息
+    alert("\u623F\u95F4 \"".concat(roomName, "\" \u521B\u5EFA\u6210\u529F\uFF01"));
+  });
+});</script>
+<!-- [/JSMOD] jkl_创建房间弹窗 -- 处理创建新房间的弹窗交互和房间添加功能 -->
+    </body>
+    </html>
